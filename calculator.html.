@@ -1,0 +1,224 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tega Digital | Calculator</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      background: #080808;
+      color: white;
+      font-family: Arial, sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+    }
+
+    .calculator {
+      width: 100%;
+      max-width: 350px;
+      background: #151515;
+      padding: 25px;
+      border: 1px solid #D4AF37;
+      border-radius: 15px;
+    }
+
+    h1 {
+      color: #D4AF37;
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    #display {
+      width: 100%;
+      height: 75px;
+      background: #080808;
+      border: 1px solid #333;
+      color: white;
+      font-size: 30px;
+      text-align: right;
+      padding: 15px;
+      border-radius: 8px;
+      margin-bottom: 15px;
+    }
+
+    .buttons {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+
+    button {
+      height: 60px;
+      border: none;
+      border-radius: 8px;
+      background: #292929;
+      color: white;
+      font-size: 20px;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: #444;
+    }
+
+    .operator, .equals {
+      background: #D4AF37;
+      color: #080808;
+    }
+
+    .clear {
+      background: #8b3030;
+    }
+
+    .back {
+      grid-column: span 2;
+    }
+
+    .home {
+      display: block;
+      text-align: center;
+      color: #D4AF37;
+      margin-top: 22px;
+      text-decoration: none;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="calculator">
+    <h1>TEGA CALCULATOR</h1>
+
+    <input id="display" type="text" value="0" readonly>
+
+    <div class="buttons">
+      <button class="clear" onclick="clearDisplay()">AC</button>
+      <button onclick="deleteLast()">DEL</button>
+      <button class="operator" onclick="chooseOperator('%')">%</button>
+      <button class="operator" onclick="chooseOperator('/')">÷</button>
+
+      <button onclick="addNumber('7')">7</button>
+      <button onclick="addNumber('8')">8</button>
+      <button onclick="addNumber('9')">9</button>
+      <button class="operator" onclick="chooseOperator('*')">×</button>
+
+      <button onclick="addNumber('4')">4</button>
+      <button onclick="addNumber('5')">5</button>
+      <button onclick="addNumber('6')">6</button>
+      <button class="operator" onclick="chooseOperator('-')">−</button>
+
+      <button onclick="addNumber('1')">1</button>
+      <button onclick="addNumber('2')">2</button>
+      <button onclick="addNumber('3')">3</button>
+      <button class="operator" onclick="chooseOperator('+')">+</button>
+
+      <button onclick="addNumber('0')">0</button>
+      <button onclick="addDecimal()">.</button>
+      <button class="equals" onclick="calculate()">=</button>
+    </div>
+
+    <a class="home" href="index.html">← Back to Tega Digital</a>
+  </div>
+
+  <script>
+    const display = document.getElementById("display");
+
+    let firstNumber = null;
+    let operator = null;
+    let waitingForNumber = false;
+
+    function addNumber(number) {
+      if (display.value === "Error" || waitingForNumber) {
+        display.value = number;
+        waitingForNumber = false;
+      } else {
+        display.value =
+          display.value === "0" ? number : display.value + number;
+      }
+    }
+
+    function addDecimal() {
+      if (waitingForNumber || display.value === "Error") {
+        display.value = "0.";
+        waitingForNumber = false;
+      } else if (!display.value.includes(".")) {
+        display.value += ".";
+      }
+    }
+
+    function chooseOperator(selectedOperator) {
+      const current = Number(display.value);
+
+      if (!Number.isFinite(current)) return;
+
+      if (operator && !waitingForNumber) {
+        calculate();
+      }
+
+      firstNumber = Number(display.value);
+      operator = selectedOperator;
+      waitingForNumber = true;
+    }
+
+    function calculate() {
+      if (operator === null || waitingForNumber) return;
+
+      const secondNumber = Number(display.value);
+      let result;
+
+      switch (operator) {
+        case "+":
+          result = firstNumber + secondNumber;
+          break;
+        case "-":
+          result = firstNumber - secondNumber;
+          break;
+        case "*":
+          result = firstNumber * secondNumber;
+          break;
+        case "/":
+          result = secondNumber === 0 ? null : firstNumber / secondNumber;
+          break;
+        case "%":
+          result = firstNumber % secondNumber;
+          break;
+      }
+
+      display.value =
+        result === null || !Number.isFinite(result)
+          ? "Error"
+          : String(Number(result.toPrecision(10)));
+
+      firstNumber = null;
+      operator = null;
+      waitingForNumber = true;
+    }
+
+    function clearDisplay() {
+      display.value = "0";
+      firstNumber = null;
+      operator = null;
+      waitingForNumber = false;
+    }
+
+    function deleteLast() {
+      if (waitingForNumber || display.value === "Error") {
+        display.value = "0";
+        waitingForNumber = false;
+      } else {
+        display.value = display.value.slice(0, -1) || "0";
+      }
+    }
+  </script>
+</body>
+</html>
